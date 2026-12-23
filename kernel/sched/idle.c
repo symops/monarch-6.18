@@ -298,15 +298,17 @@ static void do_idle(void)
 	/*
 	 * WD My Cloud Home AHCI CPU0-interrupt-loss hang workaround, shared
 	 * between symops/pelican-6.18 (Duo) and symops/monarch-6.18
-	 * (Monarch) -- see pelican-6.18's README.md. Empirically, an
-	 * unrelated shift in kernel image layout/size around the do_idle()
-	 * idle-loop entry point changes how often the hang-triggering
-	 * condition occurs; the exact mechanism isn't understood, but 100
-	 * no-op instructions here (negligible cost: ~100 cycles, once per
-	 * do_idle() entry, only on the CPU idle path) reproducibly avoided
-	 * the hang in testing where the fix-free build reliably hung.
+	 * (Monarch) -- see pelican-6.18's README.md. The exact mechanism
+	 * isn't understood. 100 no-op instructions here avoided the hang
+	 * from v6.18.52 to v6.18.59, but stopped doing so at v6.18.71, and
+	 * 1000 or 10000 did not help either, although each of those moves
+	 * all the code behind do_idle() by kilobytes. 100000 (about 400 KB
+	 * of code, roughly 40-70 us once per do_idle() entry, only on the
+	 * CPU idle path) did: it acts as a delay before the idle loop
+	 * rather than as a layout shift, like the usleep_range() workaround
+	 * that came before the nops.
 	 */
-	asm volatile (".rept 100\n\tnop\n\t.endr");
+	asm volatile (".rept 100000\n\tnop\n\t.endr");
 	while (!need_resched()) {
 
 		/*

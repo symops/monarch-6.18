@@ -366,6 +366,23 @@ with symops/pelican-6.18 on the way, and `BUILDING.md` is the same
 document in both repositories. Rebuilt and repackaged with `LOCALVERSION=`;
 the `.config` of the release (`default.config`) is described under "Config".
 
+### Base version bump: v6.18.59 → v6.18.71; CPU0 workaround now 100000 nops
+
+v6.18.59 → v6.18.71 went in as one single-parent "Merge upstream" commit
+made by a 3-way tree merge, with no conflicts in the board code. The release
+`.config` also gained `IP_MULTIPLE_TABLES=y`, `OVPN=m` and the USB-ethernet
+drivers as modules (`RTL8152`, `LAN78XX` and others added, `AX8817X` and
+`AX88179_178A` moved from built in).
+
+At v6.18.71 the 100 nops in `do_idle()` stopped protecting the Duo: it hung
+again on almost every boot. 1000 and 10000 nops did not help, while 100000
+nops gave 5/5 clean boots, so the block most likely works as a delay before
+the idle loop (roughly 40-70 µs per entry) rather than as a layout shift.
+The details are in symops/pelican-6.18's README.md ("Base version bump:
+v6.18.59 -> v6.18.71"). The shared `kernel/sched/idle.c` carries the same
+100000 nops here; it costs about 400 KB of kernel code. Not yet tested on
+Monarch hardware.
+
 ## Building and booting
 
 For a full step-by-step walkthrough — toolchain setup on a clean Debian 13
