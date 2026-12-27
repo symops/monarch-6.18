@@ -1,6 +1,6 @@
 # Linux 6.18 for WD My Cloud Home (Realtek RTD1295 "Monarch")
 
-This tree is vanilla `v6.18.59` (rebased from the initial `v6.18` this port
+This tree is vanilla `v6.18.71` (rebased from the initial `v6.18` this port
 started on via a 3-way merge, `v6.18` as merge base — see "Updating the base
 version" below) plus a board port for the WD My Cloud Home
 (single-bay), a NAS built around Realtek's RTD1295 SoC. It replaces the
@@ -365,6 +365,25 @@ G2227 MFD/regulator drivers, `rtd129x.dtsi`) were brought back in line
 with symops/pelican-6.18 on the way, and `BUILDING.md` is the same
 document in both repositories. Rebuilt and repackaged with `LOCALVERSION=`;
 the `.config` of the release (`default.config`) is described under "Config".
+
+### Base version bump: v6.18.59 → v6.18.71; CPU0 workaround now 100000 nops
+
+v6.18.59 → v6.18.71 went in as one single-parent "Merge upstream" commit
+made by a 3-way tree merge, with no conflicts in the board code. The release
+`.config` also gained `IP_MULTIPLE_TABLES=y`, `OVPN=m` and the USB-ethernet
+drivers as modules (`RTL8152`, `LAN78XX` and others added, `AX8817X` and
+`AX88179_178A` moved from built in).
+
+At v6.18.71 the 100 nops in `do_idle()` stopped protecting the Duo: it hung
+again on almost every boot. 1000 and 10000 nops did not help, while 100000
+nops gave 5/5 clean boots, so the block most likely works as a delay before
+the idle loop (roughly 40-70 µs per entry) rather than as a layout shift.
+The details are in symops/pelican-6.18's README.md ("Base version bump:
+v6.18.59 -> v6.18.71"). The shared `kernel/sched/idle.c` carries the same
+100000 nops here; it costs about 400 KB of kernel code. Tested on Monarch
+hardware: clean cold boots, flash RTC write and read back across a reboot,
+WireGuard/OVPN modules, policy routing, an ASIX AX88772A USB adapter, SATA
+under load, USB rescue boot, poweroff and reboot.
 
 ## Building and booting
 
