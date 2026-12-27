@@ -1,6 +1,6 @@
 # Linux 6.18 for WD My Cloud Home (Realtek RTD1295 "Monarch")
 
-This tree is vanilla `v6.18.59` (rebased from the initial `v6.18` this port
+This tree is vanilla `v6.18.71` (rebased from the initial `v6.18` this port
 started on via a 3-way merge, `v6.18` as merge base — see "Updating the base
 version" below) plus a board port for the WD My Cloud Home
 (single-bay), a NAS built around Realtek's RTD1295 SoC. It replaces the
@@ -380,8 +380,10 @@ nops gave 5/5 clean boots, so the block most likely works as a delay before
 the idle loop (roughly 40-70 µs per entry) rather than as a layout shift.
 The details are in symops/pelican-6.18's README.md ("Base version bump:
 v6.18.59 -> v6.18.71"). The shared `kernel/sched/idle.c` carries the same
-100000 nops here; it costs about 400 KB of kernel code. Not yet tested on
-Monarch hardware.
+100000 nops here; it costs about 400 KB of kernel code. Tested on Monarch
+hardware: clean cold boots, flash RTC write and read back across a reboot,
+WireGuard/OVPN modules, policy routing, an ASIX AX88772A USB adapter, SATA
+under load, USB rescue boot, poweroff and reboot.
 
 ## Building and booting
 
